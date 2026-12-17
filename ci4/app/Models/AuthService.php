@@ -32,16 +32,37 @@ class AuthService
 
     public function login(string $identity, string $password, bool $remember = false): bool|string
     {
+        $ip = service('request')->getIPAddress();
+        $throttle = $this->web->tableExists('throttle')
+            ? $this->web->table('throttle')->where('ip', $ip)->get()->getRow()
+            : null;
+        $maxAttempts = max(1, (int) env('auth.maxAttempts', 3));
+
+        if ($throttle && ! empty($throttle->unlock_at) && strtotime($throttle->unlock_at) > time()) {
+            $minutes = max(1, (int) ceil((strtotime($throttle->unlock_at) - time()) / 60));
+            return 'Demasiados intentos. Inténtalo de nuevo en ' . $minutes . ' minuto(s).';
+        }
+
+        if ($throttle && ! empty($throttle->reset_at) && strtotime($throttle->reset_at) <= time()) {
+            $this->web->table('throttle')->where('ip', $ip)->delete();
+            $throttle = null;
+        }
+
         $user = $this->web->table('users')
             ->groupStart()->where('username', $identity)->orWhere('email', $identity)->groupEnd()
             ->get()->getRow();
 
         if (! $user || ! $this->verifyPassword($user, $password)) {
+            $this->recordFailedLogin($ip, $throttle, $maxAttempts);
             return 'Usuario o contraseña incorrectos.';
         }
 
         if ($this->isUserBanned((int) $user->id)) {
             return 'Esta cuenta está suspendida.';
+        }
+
+        if ($this->web->tableExists('throttle')) {
+            $this->web->table('throttle')->where('ip', $ip)->delete();
         }
 
         session()->regenerate(true);
@@ -174,6 +195,25 @@ class AuthService
         } catch (Throwable $e) {
             log_message('error', 'Password reset failed: {message}', ['message' => $e->getMessage()]);
             return 'No se pudo actualizar la contraseña del juego.';
+        }
+    }
+
+    private function recordFailedLogin(string $ip, ?object $row, int $maxAttempts): void
+    {
+        if (! $this->web->tableExists('throttle')) return;
+
+        $attempts = $row ? ((int) $row->attempts + 1) : 1;
+        $resetAt = $row->reset_at ?? date('Y-m-d H:i:s', time() + 3600);
+        $unlockAt = $attempts >= $maxAttempts
+            ? date('Y-m-d H:i:s', time() + ((int) env('auth.lockoutMinutes', 15) * 60))
+            : null;
+
+        $values = ['attempts' => $attempts, 'reset_at' => $resetAt, 'unlock_at' => $unlockAt];
+        if ($row) {
+            $this->web->table('throttle')->where('ip', $ip)->update($values);
+        } else {
+            $values['ip'] = $ip;
+            $this->web->table('throttle')->insert($values);
         }
     }
 
