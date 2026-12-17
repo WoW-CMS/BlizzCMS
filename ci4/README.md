@@ -1,26 +1,51 @@
-# BlizzCMS - CodeIgniter 4 migration workspace
+# BlizzCMS 3.0 — migración a CodeIgniter 4
 
-This directory is an isolated migration target. The original CodeIgniter 3 site at the repository root is intentionally left intact.
+Este directorio contiene la migración gradual a CodeIgniter 4. La aplicación CI3 original permanece en la raíz del repositorio y **no se ha reemplazado ni eliminado**. El destino de la migración es integrar el resultado en `main` únicamente después de completar las funciones y validar la instalación.
 
-## Current slice
+## Requisitos del entorno CI4
 
-- Adds a separate Composer project for CodeIgniter 4.
-- Establishes the CI4 PSR-4 application namespace and base controller.
-- Adds an explicit route for the migration landing page.
-- Keeps the legacy CI3 application, database configuration, modules, themes and assets unchanged.
+- PHP 8.2 o superior.
+- Extensiones PHP: `gmp`, `intl`, `mbstring`, `mysqli` y `pdo_mysql`.
+- MySQL/MariaDB para la base CMS y la base `auth` del emulador.
+- Composer.
 
-## Runtime requirement
+## Puesta en marcha de esta rama
 
-The current CodeIgniter 4 line used here requires PHP 8.2 or newer. This folder declares that requirement in its own composer.json; it does not change the root CMS PHP requirement or the production PHP runtime. Installing/running this workspace must wait until the PHP upgrade is approved and completed.
+1. Entra en `ci4/`.
+2. Copia `.env.example` como `.env`.
+3. Configura `app.baseURL`, la conexión `database.default.*` y la conexión `database.auth.*`.
+4. Ajusta `app.emulator` a `trinity`, `azeroth`, `cmangos`, `mangos` o `trinity_sha`; revisa también `app.expansion`.
+5. Ejecuta `composer install`.
+6. Ejecuta `php spark migrate` contra una base de datos de pruebas primero.
+7. Configura el servidor web para que el document root sea `ci4/public`.
 
-## Next migration slices
+No copies credenciales del emulador al repositorio. El archivo `.env` es local y no debe publicarse.
 
-1. Port configuration and the two-database connection strategy without copying credentials.
-2. Port CI3 helpers and the language system.
-3. Replace the HMVC module loader with CI4 namespaces, route groups and services.
-4. Port models and authentication/session behavior.
-5. Port public pages, then admin and user modules.
-6. Reuse original views, themes and public assets after adapting their CI3-specific calls.
-7. Add integration tests against disposable databases before any cutover.
+## Bloques migrados en esta rama
 
-No legacy route is enabled until its CI4 controller exists. This avoids exposing broken endpoints or accidentally bypassing permissions.
+- Arranque de CodeIgniter 4.7.7, configuración base, rutas explícitas y conexión de base CMS + auth.
+- Inicio: noticias recientes, slides y estado TCP de los reinos.
+- Noticias: listado y lectura de artículos.
+- Cuentas: login, logout, registro, recuperación y restablecimiento de contraseña.
+- Integración de autenticación con las cuentas del emulador, incluidos los hashes SRP6 de Trinity/AzerothCore.
+- Seguridad básica: bloqueo por intentos de login, cambios de correo y contraseña.
+- Perfil de usuario: nombre público e idioma.
+- Tienda inicial: catálogo, carrito, solicitudes de pedido y tablas de productos/pedidos.
+- Administración inicial: dashboard con permisos y gestión de catálogo/revisión de pedidos.
+
+## Límites conocidos — todavía no es una migración completa
+
+- La tienda no ejecuta entrega automática al personaje. Los pedidos quedan pendientes/revisables; no se descuentan DP/VP mientras no exista una integración de entrega comprobada.
+- No se han portado todavía comentarios de noticias, páginas CMS, instalador, armería, rankings, gestión completa de personajes, ni el acceso a bases characters/world por reino.
+- Faltan los módulos administrativos completos: apariencia, idiomas, menús, slides, settings, usuarios, roles, sanciones, logs, módulos y actualizador.
+- Falta la restauración automática de sesión mediante la cookie remember y la confirmación de registro por correo.
+- Las vistas CI4 actuales son funcionales de migración y todavía no reproducen todo el tema/assets originales.
+- La compatibilidad de cada emulador y esquema SQL debe validarse contra una copia de las bases de datos reales antes del cambio de producción.
+
+## Validación automática
+
+GitHub Actions ejecuta Composer validation, instalación de dependencias, análisis sintáctico PHP y arranque de rutas CI4. La validación de sintaxis no equivale a una prueba de integración con las bases de datos ni demuestra que el CMS completo esté listo para producción.
+
+## Política de migración
+
+No se debe fusionar esta rama en `main` ni cambiar el document root de producción hasta que los módulos requeridos estén portados, las migraciones de base estén probadas en una copia y las pruebas de login, registro, permisos, tienda, realms y administración pasen.
