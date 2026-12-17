@@ -1,0 +1,6 @@
+<!doctype html><html lang="<?= esc(session('locale') ?? 'es') ?>"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Noticias · BlizzCMS</title><style>
+body{margin:0;background:#10151e;color:#edf1f7;font:16px system-ui}main{max-width:1000px;margin:40px auto;padding:0 20px}a{color:#e4bd70;text-decoration:none}.card{background:#1b2431;border:1px solid #354255;border-radius:12px;padding:22px;margin:16px 0}.muted{color:#aab6c8}h1{color:#e7bd68}
+</style></head><body><main><a href="<?= site_url('/') ?>">← Inicio</a><h1>Noticias</h1>
+<?php if (empty($articles)): ?><p class="muted">Todavía no hay noticias publicadas.</p><?php endif ?>
+<?php foreach ($articles as $article): ?><article class="card"><h2><a href="<?= site_url('news/' . (int) $article->id . '/' . rawurlencode($article->slug)) ?>"><?= esc($article->title) ?></a></h2><p class="muted"><?= esc($article->created_at ?? '') ?> · <?= (int) ($article->views ?? 0) ?> visitas</p><p><?= esc($article->summary ?? '') ?></p><a href="<?= site_url('news/' . (int) $article->id . '/' . rawurlencode($article->slug)) ?>">Leer más →</a></article><?php endforeach ?>
+<?= $pager->links() ?></main></body></html>
