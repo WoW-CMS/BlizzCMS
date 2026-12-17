@@ -25,7 +25,7 @@ jobs:
         uses: shivammathur/setup-php@v2
         with:
           php-version: "8.2"
-          extensions: intl, mbstring, mysqli, pdo_mysql
+          extensions: intl, mbstring, mysqli, pdo_mysql, gmp
           coverage: none
 
       - name: Validate Composer configuration
