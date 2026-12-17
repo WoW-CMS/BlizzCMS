@@ -29,6 +29,8 @@ $routes->get('user/security', 'Security::index');
 $routes->match(['get', 'post'], 'user/security/email', 'Security::email');
 $routes->match(['get', 'post'], 'user/security/password', 'Security::password');
 
+$routes->get('admin', 'Admin::index');
+
 // Public account lifecycle.
 $routes->match(['get', 'post'], 'login', 'Auth::login');
 $routes->get('logout', 'Auth::logout');
