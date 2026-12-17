@@ -41,7 +41,7 @@ class News extends Model
      */
     public function latest()
     {
-        $limit = configItem('article_max_recently') ?? 5;
+        $limit = max(1, min(20, (int) env('app.articlesMaxRecently', 5)));
 
         return $this->builder($this->table)
             ->orderBy('created_at', 'DESC')
