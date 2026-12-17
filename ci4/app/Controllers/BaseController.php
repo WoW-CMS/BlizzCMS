@@ -22,5 +22,6 @@ abstract class BaseController extends Controller
         LoggerInterface $logger
     ): void {
         parent::initController($request, $response, $logger);
+        (new RememberTokenService())->restore();
     }
 }
