@@ -19,7 +19,8 @@
     },
     "autoload": {
         "psr-4": {
-            "App\\": "app/"
+            "App\\": "app/",
+            "Config\\\\": "app/Config/"
         }
     },
     "config": {
