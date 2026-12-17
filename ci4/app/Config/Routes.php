@@ -23,6 +23,12 @@ $routes->post('store/add/(:num)', 'Shop::add/$1');
 $routes->post('store/remove/(:num)', 'Shop::remove/$1');
 $routes->post('store/checkout', 'Shop::checkout');
 
+$routes->get('user', 'User::index');
+$routes->match(['get', 'post'], 'user/profile', 'User::profile');
+$routes->get('user/security', 'Security::index');
+$routes->match(['get', 'post'], 'user/security/email', 'Security::email');
+$routes->match(['get', 'post'], 'user/security/password', 'Security::password');
+
 // Public account lifecycle.
 $routes->match(['get', 'post'], 'login', 'Auth::login');
 $routes->get('logout', 'Auth::logout');
