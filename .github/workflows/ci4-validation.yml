@@ -1,0 +1,44 @@
+name: CI4 migration validation
+
+on:
+  push:
+    branches: [blizzcms-ci4-upgrade]
+    paths:
+      - "ci4/**"
+      - ".github/workflows/ci4-validation.yml"
+  pull_request:
+    paths:
+      - "ci4/**"
+      - ".github/workflows/ci4-validation.yml"
+
+jobs:
+  ci4:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ci4
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up PHP
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: "8.2"
+          extensions: intl, mbstring, mysqli, pdo_mysql, gmp
+          coverage: none
+
+      - name: Validate Composer configuration
+        run: composer validate --no-check-publish
+
+      - name: Install dependencies
+        run: composer install --no-interaction --prefer-dist
+
+      - name: Check PHP syntax
+        run: |
+          find app -type f -name "*.php" -print0 | xargs -0 -r -n1 php -l
+
+      - name: Boot CI4 and list routes
+        env:
+          CI_ENVIRONMENT: development
+        run: php spark routes
