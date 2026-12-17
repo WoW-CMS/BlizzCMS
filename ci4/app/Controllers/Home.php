@@ -2,14 +2,31 @@
 
 namespace App\Controllers;
 
-/**
- * First CI4 endpoint. The original CI3 home controller depends on CI3 models,
- * the HMVC loader and Template library; those are not copied blindly.
- */
+use App\Models\News;
+use App\Models\Realm;
+use App\Models\Slide;
+
 class Home extends BaseController
 {
     public function index()
     {
-        return view('home');
+        $data = [
+            'articles' => (new News())->latest(),
+            'slides'   => (new Slide())->orderBy('sort', 'ASC')->findAll(),
+            'realms'   => (new Realm())->findAll(),
+            'appName'  => (string) env('app.name', 'BlizzCMS'),
+        ];
+
+        return view('home', $data);
+    }
+
+    public function lang(string $locale = 'en')
+    {
+        if (! in_array($locale, ['en', 'es'], true)) {
+            return redirect()->back();
+        }
+
+        session()->set('locale', $locale);
+        return redirect()->back();
     }
 }
