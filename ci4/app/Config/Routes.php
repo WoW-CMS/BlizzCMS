@@ -30,6 +30,11 @@ $routes->match(['get', 'post'], 'user/security/email', 'Security::email');
 $routes->match(['get', 'post'], 'user/security/password', 'Security::password');
 
 $routes->get('admin', 'Admin::index');
+$routes->get('admin/store/products', 'AdminStore::products');
+$routes->match(['get', 'post'], 'admin/store/products/create', 'AdminStore::createProduct');
+$routes->post('admin/store/products/delete/(:num)', 'AdminStore::deleteProduct/$1');
+$routes->get('admin/store/orders', 'AdminStore::orders');
+$routes->post('admin/store/orders/review/(:num)', 'AdminStore::reviewOrder/$1');
 
 // Public account lifecycle.
 $routes->match(['get', 'post'], 'login', 'Auth::login');
