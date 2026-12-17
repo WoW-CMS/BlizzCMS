@@ -13,6 +13,9 @@ $routes->set404Override();
 $routes->setAutoRoute(false);
 
 $routes->get('/', 'Home::index');
+$routes->get('lang/(:segment)', 'Home::lang/$1');
+$routes->get('news', 'News::index');
+$routes->get('news/(:num)/(:segment)', 'News::show/$1/$2');
 
 // Public account lifecycle.
 $routes->match(['get', 'post'], 'login', 'Auth::login');
