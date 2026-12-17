@@ -217,6 +217,53 @@ class AuthService
         }
     }
 
+    public function changeEmail(string $newEmail, string $currentPassword): bool|string
+    {
+        $userId = (int) session('id');
+        $user = $this->web->table('users')->where('id', $userId)->get()->getRow();
+        if (! $user || ! $this->verifyPassword($user, $currentPassword)) {
+            return 'La contraseña actual no es correcta.';
+        }
+        if ($this->web->table('users')->where('email', $newEmail)->where('id !=', $userId)->countAllResults() > 0) {
+            return 'Ese correo ya está asociado a otra cuenta.';
+        }
+        if (! $this->auth) return 'No está configurada la conexión auth del emulador.';
+
+        $this->auth->table('account')->where('id', $userId)->update(['email' => $newEmail]);
+        if (env('app.emulatorBnet', false) && $this->auth->tableExists('battlenet_accounts')) {
+            $this->auth->table('battlenet_accounts')->where('id', $userId)->update([
+                'email' => $newEmail,
+                'sha_pass_hash' => strtoupper(bin2hex(strrev(hex2bin(strtoupper(hash('sha256', strtoupper(hash('sha256', strtoupper($newEmail)) . ':' . strtoupper($currentPassword)))))))),
+            ]);
+        }
+        $this->web->table('users')->where('id', $userId)->update(['email' => $newEmail]);
+        session()->set('email', $newEmail);
+        return true;
+    }
+
+    public function changePassword(string $currentPassword, string $newPassword): bool|string
+    {
+        $userId = (int) session('id');
+        $user = $this->web->table('users')->where('id', $userId)->get()->getRow();
+        if (! $user || ! $this->verifyPassword($user, $currentPassword)) {
+            return 'La contraseña actual no es correcta.';
+        }
+        if (! $this->auth) return 'No está configurada la conexión auth del emulador.';
+
+        try {
+            $account = $this->auth->table('account')->where('id', $userId)->get()->getRow();
+            if (! $account) return 'No se encontró la cuenta del juego.';
+            $this->updateEmulatorPassword($account, $newPassword);
+            $this->web->table('users')->where('id', $userId)->update([
+                'password' => password_hash($newPassword, PASSWORD_ARGON2ID),
+            ]);
+            return true;
+        } catch (Throwable $e) {
+            log_message('error', 'Account password change failed: {message}', ['message' => $e->getMessage()]);
+            return 'No se pudo actualizar la contraseña de la cuenta del juego.';
+        }
+    }
+
     private function verifyPassword(object $user, string $password): bool
     {
         if (! empty($user->password)) {
