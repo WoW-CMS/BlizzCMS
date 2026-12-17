@@ -37,3 +37,6 @@ jobs:
       - name: Check PHP syntax
         run: |
           find app -type f -name "*.php" -print0 | xargs -0 -r -n1 php -l
+
+      - name: Boot CI4 and list routes
+        run: php spark routes
