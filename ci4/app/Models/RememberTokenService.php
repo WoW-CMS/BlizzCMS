@@ -26,7 +26,7 @@ class RememberTokenService
         }
 
         $user = $db->table('users')->where('id', (int) $row->user_id)->get()->getRow();
-        if (! $user) {
+        if (! $user || (int) ($user->role ?? 0) === 2 || $this->isBanned($db, (int) $user->id)) {
             $db->table('users_tokens')->where('id', (int) $row->id)->delete();
             $this->expireCookie();
             return;
@@ -62,6 +62,15 @@ class RememberTokenService
             'httponly' => true,
             'samesite' => 'Lax',
         ]);
+    }
+
+    private function isBanned($db, int $userId): bool
+    {
+        if (! $db->tableExists('bans')) return false;
+        $ban = $db->table('bans')->where('type', 'user')->where('value', (string) $userId)->get()->getRow();
+        if (! $ban) return false;
+        if (($ban->end_at ?? '') === '0000-00-00 00:00:00') return true;
+        return ! empty($ban->end_at) && strtotime($ban->end_at) > time();
     }
 
     private function expireCookie(): void
