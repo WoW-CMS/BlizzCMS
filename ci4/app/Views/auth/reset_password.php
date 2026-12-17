@@ -1,0 +1,7 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nueva contraseña</title>
+<style>body{min-height:100vh;margin:0;display:grid;place-items:center;background:#10151e;color:#e9edf5;font:16px system-ui}.auth{width:min(420px,calc(100% - 32px));padding:30px;background:#1b2431;border:1px solid #354255;border-radius:14px}input{box-sizing:border-box;width:100%;padding:12px;margin:6px 0 14px;border-radius:8px;border:1px solid #536176;background:#111923;color:#fff}button{width:100%;padding:12px;border:0;border-radius:8px;background:#c69b48;font-weight:700}.notice{padding:10px;background:#482d30}</style></head>
+<body><main class="auth"><h1>Crear nueva contraseña</h1>
+<?php if ($message = session()->getFlashdata('error')): ?><p class="notice"><?= esc($message) ?></p><?php endif ?>
+<?php if (isset($validation)): ?><p class="notice"><?= $validation->listErrors() ?></p><?php endif ?>
+<form method="post" action="<?= site_url('reset-password') ?>"><?= csrf_field() ?><input type="hidden" name="token" value="<?= esc(old('token', $token ?? '')) ?>"><label for="password">Nueva contraseña</label><input id="password" type="password" name="password" required minlength="8" maxlength="72"><label for="confirm_password">Confirmar contraseña</label><input id="confirm_password" type="password" name="confirm_password" required><button type="submit">Actualizar contraseña</button></form></main></body></html>
