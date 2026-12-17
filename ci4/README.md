@@ -1,34 +1,26 @@
-# BlizzCMS — CodeIgniter 4 migration workspace
+# BlizzCMS - CodeIgniter 4 migration workspace
 
-This is a parallel migration target. The production CodeIgniter 3 application at the repository root remains unchanged.
+This directory is an isolated migration target. The original CodeIgniter 3 site at the repository root is intentionally left intact.
 
-## Implemented in this workspace
+## Current slice
 
-- Isolated Composer project targeting CodeIgniter 4.
-- PSR-4 application namespace and base controller.
-- Explicit routing with AutoRoute disabled.
-- Separate CMS and emulator-auth MySQLi connection groups.
-- Environment-based database configuration; no credentials are stored in Git.
-- Initial CI4 models for CMS news and realm records.
-- A bounded homepage query and guarded realm TCP reachability check.
+- Adds a separate Composer project for CodeIgniter 4.
+- Establishes the CI4 PSR-4 application namespace and base controller.
+- Adds an explicit route for the migration landing page.
+- Keeps the legacy CI3 application, database configuration, modules, themes and assets unchanged.
 
-## Not yet migrated
+## Runtime requirement
 
-The original application contains public controllers, authentication and account recovery, installer, news comments, pages, a sizeable admin HMVC module, user/security pages, numerous models, libraries, helpers, language packs, themes and assets. These cannot be considered migrated merely because the CI4 scaffold exists. Each feature must be ported with its validation, authorization, session behavior and database semantics preserved.
+The current CodeIgniter 4 line used here requires PHP 8.2 or newer. This folder declares that requirement in its own composer.json; it does not change the root CMS PHP requirement or the production PHP runtime. Installing/running this workspace must wait until the PHP upgrade is approved and completed.
 
-## Runtime and verification
+## Next migration slices
 
-The CI4 project requires PHP 8.2 or newer and Composer. The root CI3 runtime requirement is not changed. Configure both database groups in a local .env; never commit real credentials.
+1. Port configuration and the two-database connection strategy without copying credentials.
+2. Port CI3 helpers and the language system.
+3. Replace the HMVC module loader with CI4 namespaces, route groups and services.
+4. Port models and authentication/session behavior.
+5. Port public pages, then admin and user modules.
+6. Reuse original views, themes and public assets after adapting their CI3-specific calls.
+7. Add integration tests against disposable databases before any cutover.
 
-Until the CI4 runtime is installed and connected to disposable copies of the CMS and emulator databases, no end-to-end behavior is claimed as tested. Do not point the migration workspace at production databases during initial testing.
-
-## Migration order
-
-1. Complete the CI4 appstarter runtime and environment configuration.
-2. Port shared helpers, language handling, validation and mail services.
-3. Port account authentication, registration, confirmation, password reset and throttling.
-4. Port public pages, news, comments and realm status.
-5. Port user profile and security features.
-6. Port admin route groups and every admin controller with its permission checks.
-7. Adapt the original views, themes and assets.
-8. Add automated unit/integration tests and run them against disposable databases before cutover.
+No legacy route is enabled until its CI4 controller exists. This avoids exposing broken endpoints or accidentally bypassing permissions.
