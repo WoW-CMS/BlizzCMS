@@ -2,7 +2,7 @@
 
 namespace App\Controllers;
 
-use App\Models\News;
+use App\Models\News as NewsModel;
 
 class News extends BaseController
 {
@@ -19,7 +19,7 @@ class News extends BaseController
 
     public function show(int $id, string $slug)
     {
-        $article = (new News())->where('id', $id)->where('slug', $slug)->first();
+        $article = (new NewsModel())->where('id', $id)->where('slug', $slug)->first();
         if (! $article) {
             throw \CodeIgniter\Exceptions\PageNotFoundException::forPageNotFound();
         }
