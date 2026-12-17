@@ -9,8 +9,6 @@ use CodeIgniter\Modules\Modules as BaseModules;
  *
  * NOTE: This class is required prior to Autoloader instantiation,
  *       and does not extend BaseConfig.
- *
- * @immutable
  */
 class Modules extends BaseModules
 {
@@ -76,7 +74,7 @@ class Modules extends BaseModules
      */
     public $aliases = [
         'events',
-        'filters',
+        'filters', // @deprecated 4.4.2 Use Registrar instead.
         'registrars',
         'routes',
         'services',
