@@ -76,7 +76,7 @@ class AuthService
 
         if ($remember) {
             $token = $this->createToken((int) $user->id, 'remember', '+7 days');
-            $secure = (string) env('app.cookieSecure', 'false') === 'true';
+            $secure = service('request')->isSecure() || (string) env('app.cookieSecure', 'false') === 'true';
             setcookie('remember', $token, [
                 'expires'  => time() + 604800,
                 'path'     => '/',
