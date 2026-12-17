@@ -38,13 +38,13 @@ No copies credenciales del emulador al repositorio. El archivo `.env` es local y
 - La tienda no ejecuta entrega automática al personaje. Los pedidos quedan pendientes/revisables; no se descuentan DP/VP mientras no exista una integración de entrega comprobada.
 - No se han portado todavía comentarios de noticias, páginas CMS, instalador, armería, rankings, gestión completa de personajes, ni el acceso a bases characters/world por reino.
 - Faltan los módulos administrativos completos: apariencia, idiomas, menús, slides, settings, usuarios, roles, sanciones, logs, módulos y actualizador.
-- Falta la restauración automática de sesión mediante la cookie remember y la confirmación de registro por correo.
+- Falta la confirmación de registro por correo. La sesión remember ya se restaura con rotación de token y comprobación de sanciones.
 - Las vistas CI4 actuales son funcionales de migración y todavía no reproducen todo el tema/assets originales.
 - La compatibilidad de cada emulador y esquema SQL debe validarse contra una copia de las bases de datos reales antes del cambio de producción.
 
 ## Validación automática
 
-GitHub Actions ejecuta Composer validation, instalación de dependencias, análisis sintáctico PHP y arranque de rutas CI4. La validación de sintaxis no equivale a una prueba de integración con las bases de datos ni demuestra que el CMS completo esté listo para producción.
+GitHub Actions ha pasado en el commit `44fdb050627ab9a14d4f77db6316b4d3de72afa7`: Composer validation, instalación de dependencias, análisis sintáctico PHP y arranque/listado de rutas CI4. Los cambios posteriores también se vuelven a validar en cada push. La validación de arranque no equivale a una prueba de integración con las bases de datos ni demuestra que el CMS completo esté listo para producción.
 
 ## Política de migración
 
