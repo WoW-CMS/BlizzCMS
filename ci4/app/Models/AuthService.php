@@ -130,7 +130,7 @@ class AuthService
                 'username' => $data['username'],
                 'email'    => $data['email'],
                 'password' => password_hash($data['password'], PASSWORD_ARGON2ID),
-                'role'     => 0,
+                'role'     => 3,
                 'language' => 'english',
                 'created_at' => date('Y-m-d H:i:s'),
             ]);
