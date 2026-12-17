@@ -8,7 +8,7 @@ class News extends BaseController
 {
     public function index()
     {
-        $model = new News();
+        $model = new NewsModel();
         $data = [
             'articles' => $model->orderBy('created_at', 'DESC')->paginate(25),
             'pager' => $model->pager,
